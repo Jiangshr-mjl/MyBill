@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MyBill · 改版对照</title>
+<style>
+:root{background:#f5f5f7;color:#1d1d1f;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit;cursor:pointer;min-height:42px;border:1px solid #d5d6dc;border-radius:8px;background:#fff;padding:5px 12px}
+button:hover,a:hover{color:#146653;text-decoration:underline;text-underline-offset:4px}button[aria-pressed=true]{background:#146653;border-color:#146653;color:white}
+:focus-visible{outline:2px solid #146653;outline-offset:3px}
+header,section,footer{max-width:1760px;margin:auto;padding:0 clamp(14px,3vw,66px)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;padding-top:22px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(21px,2vw,27px);font-weight:650;letter-spacing:-.02em}
+h1 b{font-weight:650;letter-spacing:-.04em;margin-right:12px}
+.controls,.pair,.switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.switch{gap:0}.switch button:first-child{border-radius:8px 0 0 8px}.switch button+button{border-radius:0 8px 8px 0}
+select{min-width:178px}.arrows{padding-inline:14px;font-size:18px}
+.intro{margin:19px 0 14px;padding:15px 0 0;border-top:1px solid #d5d6dc;display:flex;gap:7px 20px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:19px}.intro p{color:#43454a;max-width:75ch}
+.pair{gap:clamp(10px,1.8vw,30px);flex-wrap:nowrap;align-items:start;justify-content:center}
+figure{flex:1;min-width:0}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap;color:#65676f;margin:0 0 7px}
+figcaption strong{font-size:16px;color:#43454a}
+figure:last-child figcaption strong{color:#146653}
+a{color:#146653}figure>a{display:block;cursor:zoom-in}img{display:block;width:100%;height:auto;border:1px solid #d5d6dc;border-radius:8px}
+body[data-layout=phone] .pair figure{max-width:390px}
+body[data-layout=phone] .pair{max-width:940px;margin:auto}
+body[data-layout=phone] .pair.long figure{max-width:320px}
+footer{margin-top:23px;padding-bottom:30px;font-size:13px;color:#61636b}
+footer p{margin:4px 0}footer a{display:inline-block;margin:3px 14px 0 0;text-underline-offset:3px}
+@media(max-width:850px){.controls{width:100%}select{flex:1}.intro{margin-top:12px}header{gap:12px}}
+@media(max-width:620px){header{padding-top:13px}.switch{width:100%}.switch button{flex:1}select{min-width:0;width:1px}.pair{flex-direction:column-reverse;align-items:center}figure{width:100%}.intro p{font-size:14px}.pair figcaption span{display:none}.pair figcaption strong{font-size:14px}}
+@media print{.controls,footer{display:none}.pair{break-inside:avoid}}
+</style>
+</head>
+<body data-layout="desktop">
+<header>
+  <h1><b>MyBill</b>改版对照</h1>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="设备布局"><button type="button" id="desktop">桌面</button><button type="button" id="phone">手机</button></div>
+    <button type="button" class="arrows" id="prev" aria-label="上一组">←</button>
+    <select aria-label="页面与场景" id="scene"></select>
+    <button type="button" class="arrows" id="next" aria-label="下一组">→</button>
+  </div>
+</header>
+<noscript><style>.controls{display:none}</style></noscript>
+<main><section aria-label="截图对照">
+  <div class="intro" aria-live="polite"><h2>账本概览</h2><p>桌面布局，点击截图查看原图。</p></div>
+  <div class="pair">
+    <figure><figcaption><strong>改版前 · 0.2.0</strong><span></span></figcaption><a href="before/desktop-home.png" target="_blank" rel="noopener"><img src="before/desktop-home.png" alt="桌面 · 账本概览 · 改版前"></a></figure>
+    <figure><figcaption><strong>MyBill · 0.3.0</strong><span></span></figcaption><a href="after/desktop-home.png" target="_blank" rel="noopener"><img src="after/desktop-home.png" alt="桌面 · 账本概览 · MyBill"></a></figure>
+  </div>
+</section></main>
+<footer>
+  <p>同一批虚构账目，固定为 2026 年 12 月 26 日。桌面与手机布局均由本机浏览器模拟。用左右方向键换页，点截图打开原图。</p>
+  <p>新版补充检查</p>
+  <a href="checks/desktop-continue.png">连续记账</a>
+  <a href="checks/phone-point.png">触屏选点</a>
+  <a href="checks/phone-range.png">跨年区间</a>
+  <a href="checks/phone-wide-totals.png">长金额分类变化</a>
+  <a href="checks/edge-768.png">768 像素</a>
+  <a href="checks/edge-901.png">901 像素</a>
+</footer>
+<script>
+const scenes=[
+ ['home','账本概览','去掉横幅插画与彩色图标。结余放在首位，桌面并排看账和看趋势，手机先看最近收支。'],
+ ['add','记一笔','先填金额，再选分类。只突出当前选择，连续记账时沿用收支类型、日期和账户。'],
+ ['entries','收支明细','用日期和细分隔线组织列表。金额右对齐，收支保留符号，退款口径可直接切换。'],
+ ['detail','收支详情','先核对带正负号的金额，再看账户、标签、备注、退款与历史。'],
+ ['refund','登记退款','原价、已退、可退分列。到账日和到账账户在同一张表单里。'],
+ ['filter','筛选条件','按类型、分类、账户和标签分组对齐，只突出已选项。应用前就能看到符合条件的笔数。'],
+ ['filtered','筛选结果','条件写明所属维度，逐项移除或一次清空。'],
+ ['analysis','消费分析','收入、支出和结余分列。趋势线只强调选中的点，分类占比直接与金额排在一起。'],
+ ['dates','选择日期','保留月份和自定义区间入口。取消选择可以保留原周期。'],
+ ['drill','分类下钻','从餐饮进入堂食，共 5 笔。返回按钮写明来源，保留日期与筛选条件。'],
+ ['return','返回图表','返回时保留滚动位置和二级分类。当前分类和合计金额在同一行，点击一级分类即可返回。'],
+ ['negative','跨月退款','到账口径下，80 元消费扣除 100 元退款，净支出为负 20 元。'],
+ ['negative-bars','有正有负的构成','以零线分隔方向，左侧表示净退款，右侧表示净支出。'],
+ ['cost','最终消费成本','退款归回原消费日期和账户后，本月只剩 80 元消费。'],
+ ['long','大额负结余','保留负号、千分位和两位小数。手机用 320 像素宽，趋势轴按量级缩写。'],
+ ['hidden','隐藏金额','金额改为圆点，趋势线、占比、横条和金额提示同时隐藏。'],
+ ['masked-detail','隐藏金额的详情','查看详情时继续遮盖账目金额和可退金额。'],
+ ['empty','空白账本','可以直接记第一笔，也能进入账户管理设置常用账户。'],
+ ['requests','待确认','审批状态写明待本人确认，和同步队列分开。'],
+ ['review','核对修改申请','并排查看改前、改后金额。打开申请不执行操作。'],
+ ['settings','设置','按账本、设备与权限分组，保留对测试模式的说明。'],
+ ['catalog','分类管理','一级和二级分类用缩进区分，调整顺序和编辑使用独立按钮。'],
+ ['trash','历史与回收站','切换回收站与修改历史。示例近 30 天没有记录。'],
+ ['backup','导出、备份与恢复','保留本机测试副本与恢复密钥的边界提示。此截图没有启用备份。'],
+ ['sync','同步中心','集中查看离线准备情况、同步进度和待传记录。'],
+ ['offline','断网状态','离线信息使用琥珀色。画面展示独立测试账本的网络状态。'],
+ ['install','安装与离线说明','明确本机演练与真实手机独立访问的区别。']
+]
+const $=q=>document.querySelector(q)
+const sel=$('#scene')
+scenes.forEach(([key,name],i)=>sel.add(new Option(String(i+1).padStart(2,'0')+'  '+name,key)))
+function show(layout,number){
+  const i=(number+scenes.length)%scenes.length
+  const [key,name,desc]=scenes[i]
+  sel.selectedIndex=i
+  document.body.dataset.layout=layout
+  for(const platform of ['desktop','phone'])$('#'+platform).setAttribute('aria-pressed',String(platform===layout))
+  const size=layout==='desktop'?'1440 × 960':key==='long'?'320 × 720':'390 × 844'
+  $('h2').textContent=name
+  $('.intro p').textContent=desc
+  $('.pair').classList.toggle('long',key==='long')
+  document.querySelectorAll('figure').forEach((fig,n)=>{
+    const path=(n?'after/':'before/')+layout+'-'+key+'.png'
+    fig.querySelector('figcaption span').textContent=size
+    fig.querySelector('a').href=path
+    const img=fig.querySelector('img')
+    img.alt=(layout==='desktop'?'桌面':'手机')+' · '+name+(n?' · 改版后':' · 改版前')
+    img.src=path
+  })
+  history.replaceState(null,'','#'+layout+'/'+key)
+}
+const move=delta=>show(document.body.dataset.layout,sel.selectedIndex+delta)
+$('#prev').onclick=()=>move(-1)
+$('#next').onclick=()=>move(1)
+sel.onchange=()=>move(0)
+for(const name of ['desktop','phone'])$('#'+name).onclick=()=>show(name,sel.selectedIndex)
+document.addEventListener('keydown',e=>{
+  if(e.target===sel||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
+})
+const [layout,key]=location.hash.slice(1).split('/')
+show(['phone','desktop'].includes(layout)?layout:innerWidth<700?'phone':'desktop',Math.max(0,scenes.findIndex(s=>s[0]===key)))
+</script>
+</body></html>

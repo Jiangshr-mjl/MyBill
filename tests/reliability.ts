@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict'
+import type { Page } from 'playwright'
+import { setup, device, click, button, book, dialog, close, fit, capture, errors } from './support.ts'
+import { DAY,today } from '../shared/model.ts'
+import type { Draft } from '../shared/model.ts'
+
+let now=Date.parse('2026-03-31T15:59:00Z')
+const env=await setup(()=>now)
+const {url,browser,db,ledger}=env
+let active:Page|undefined
+const draft:Draft={kind:'expense',date:today('Asia/Shanghai',now),category:'meal',title:'旧版离线账目',account:null,tags:[],cents:2800}
+const waitClose=(p:Page)=>p.locator('dialog').waitFor({state:'hidden'})
+try{
+  const original=db.sync('blank')
+  const old=ledger.add('blank',{op:'before',draft:{...draft,cents:3100}}).entry!
+  ledger.remove('blank',old)
+  now+=31*DAY
+  const local=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Asia/Shanghai'})
+  local.setDefaultTimeout(7200)
+  const p=await local.newPage()
+  active=p
+  await p.goto(url+'/icon.svg')
+  await p.evaluate(async({original,draft})=>{
+    localStorage.setItem('qinghe-profile','blank')
+    await fetch('/api/login',{method:'POST',body:JSON.stringify({book:'blank'}),headers:{'content-type':'application/json','x-bill-local':'simulation'}})
+    await new Promise<void>((ok,no)=>{
+      const req=indexedDB.open('qinghe-test',1)
+      req.onupgradeneeded=()=>{
+        req.result.createObjectStore('prep').put({book:original.book,catalog:original.catalog,configVersion:1,updated:Date.now()},'blank')
+        const queue=req.result.createObjectStore('queue',{keyPath:['book','id']})
+        queue.createIndex('byBook','book')
+        queue.put({id:'old-queue',book:'blank',draft,at:Date.now(),status:'queued'})
+      }
+      req.onsuccess=()=>{req.result.close();ok()}
+      req.onerror=no
+    })
+  },{original,draft})
+  const c=original.catalog
+  c.categories.find(a=>a.id==='meal')!.disabled=true
+  c.defaultAccount='card'
+  ledger.configure('blank',1,c)
+  const expired=db.sync('blank',original.revision)
+  assert.ok(expired.full)
+  assert.equal(expired.entries.length,0)
+  await p.goto(url)
+  await p.locator('.notice-line').click()
+  await p.locator('.queue-item').filter({hasText:'需要核对'}).waitFor()
+  await click(p,'重新编辑')
+  assert.equal(await dialog(p).getByLabel('金额',{exact:true}).inputValue(),'28.00')
+  assert.equal(await dialog(p).getByLabel('账户',{exact:true}).inputValue(),'')
+  await dialog(p).getByRole('button',{name:'外卖',exact:true}).click()
+  await click(p,'保存')
+  await waitClose(p)
+  await p.locator('.queue-item').waitFor({state:'hidden'})
+  const saved=db.entries('blank')
+  assert.equal(saved.length,1)
+  assert.equal(saved[0].date,'2026-03-31')
+  assert.equal(saved[0].account,null)
+  assert.equal(saved[0].category,'takeout')
+  assert.ok(db.receipt('blank','old-queue'))
+  console.log('PASS 旧版本 IndexedDB 升级、分类停用核对、过期序号与删除传播 3E')
+  await click(p,'概览')
+  await p.evaluate(()=>{
+    const original=IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put=function(v,k){
+      if(this.name==='queue')throw new DOMException('simulated','QuotaExceededError')
+      return original.call(this,v,k)
+    }
+  })
+  await click(p,'记一笔')
+  const amount=dialog(p).getByLabel('金额',{exact:true})
+  await amount.fill('7.023')
+  await dialog(p).getByRole('button',{name:'交通',exact:true}).click()
+  await click(p,'保存')
+  await dialog(p).getByText(/最多两位小数/).waitFor()
+  await amount.fill('7.02')
+  await p.setViewportSize({width:320,height:420})
+  await click(p,'保存')
+  await dialog(p).getByText(/尚未保存/).waitFor()
+  assert.equal(await amount.inputValue(),'7.02')
+  assert.equal(db.entries('blank').length,1)
+  const xy=await button(p,'保存').boundingBox()
+  assert.ok(xy&&xy.y>=0&&xy.y+xy.height<=420)
+  await fit(p,'空间不足和软键盘缩小视口')
+  await capture(p,'storage-error',false)
+  await close(p)
+  console.log('PASS 两位小数校验、存储写满保留输入、320×420 可操作 2D/3C')
+  await local.close()
+
+  const a=await device(browser,url,1280,800)
+  const desk=a.page
+  active=desk
+  await desk.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await book(desk,'空白测试')
+  const add=button(desk,'记一笔')
+  await add.focus()
+  await desk.keyboard.press('Enter')
+  await dialog(desk).waitFor()
+  await desk.keyboard.press('Escape')
+  await waitClose(desk)
+  assert.ok(await add.evaluate(el=>el===document.activeElement))
+  await desk.keyboard.press('Enter')
+  await dialog(desk).getByLabel('金额',{exact:true}).fill('18.02')
+  await dialog(desk).getByRole('button',{name:'交通',exact:true}).focus()
+  await desk.keyboard.press('Space')
+  await dialog(desk).getByLabel('项目名称',{exact:true}).fill('键盘测试')
+  await desk.keyboard.press('Enter')
+  await waitClose(desk)
+  await button(desk,'收支明细').press('Enter')
+  await desk.getByLabel('搜索收支').fill('键盘测试')
+  await desk.locator('.ledger-line').filter({hasText:'键盘测试'}).press('Enter')
+  await click(desk,'编辑')
+  const row=db.entries('blank').find(e=>e.title==='键盘测试')!
+  ledger.edit('blank',row,{...row,cents:1234})
+  await dialog(desk).getByLabel('金额',{exact:true}).fill('45')
+  if(!(await dialog(desk).locator('.warning').isVisible()))await click(desk,'保存修改')
+  await dialog(desk).locator('.warning').filter({hasText:'12.34'}).waitFor()
+  assert.equal(db.entry('blank',row.id).cents,1234)
+  assert.ok(await button(desk,'保存修改').isDisabled())
+  await close(desk)
+  console.log('PASS 桌面键盘录入、搜索、返回焦点及并发版本展示 2D/3D')
+
+  await click(desk,'设置')
+  await click(desk,/账户与默认值/)
+  await desk.locator('.setting-row select').selectOption('wechat')
+  await desk.locator('.toast').waitFor()
+  await click(desk,'记一笔')
+  assert.equal(await dialog(desk).getByLabel('账户',{exact:true}).inputValue(),'wechat')
+  await dialog(desk).getByLabel('账户',{exact:true}).selectOption('')
+  await dialog(desk).getByLabel('金额',{exact:true}).fill('0.10')
+  await dialog(desk).getByRole('button',{name:'学习',exact:true}).click()
+  await click(desk,'保存')
+  await waitClose(desk)
+  assert.equal(db.entries('blank').find(e=>e.cents===10)!.account,null)
+  assert.equal(db.entry('blank',row.id).account,'card')
+  await click(desk,'返回设置')
+  await click(desk,/分类管理/)
+  await click(desk,'新增分类')
+  await dialog(desk).getByLabel('名称').fill('宠物用品')
+  await click(desk,'保存')
+  await waitClose(desk)
+  await click(desk,'宠物用品添加二级分类')
+  await dialog(desk).getByLabel('名称').fill('猫粮')
+  await click(desk,'保存')
+  await waitClose(desk)
+  await click(desk,'记一笔')
+  await dialog(desk).getByRole('button',{name:'宠物用品'}).click()
+  await dialog(desk).getByRole('button',{name:'猫粮'}).click()
+  await dialog(desk).getByLabel('金额',{exact:true}).fill('0.20')
+  await click(desk,'保存')
+  await waitClose(desk)
+  await click(desk,'编辑宠物用品')
+  await dialog(desk).getByLabel('停用此分类').check()
+  await click(desk,'保存')
+  await waitClose(desk)
+  await click(desk,'收支明细')
+  await desk.getByLabel('搜索收支').fill('猫粮')
+  await desk.locator('.ledger-line').filter({hasText:'猫粮'}).waitFor()
+  console.log('PASS 清空默认账户、旧账保持原值、创建二级分类和停用后检索 2B')
+  await book(desk,'示例账本')
+  await click(desk,'消费分析')
+  await desk.locator('.date-label').click()
+  await click(desk,'2月')
+  await waitClose(desk)
+  await desk.locator('.changes-grid').filter({hasText:'学习'}).filter({hasText:'+¥300.00'}).waitFor()
+  await desk.locator('.changes-grid').filter({hasText:'合计'}).filter({hasText:'+¥400.00'}).waitFor()
+  await click(desk,'学习本期明细')
+  await desk.locator('.ledger-count').filter({hasText:'400.00'}).waitFor()
+  await click(desk,'返回上一级')
+  await desk.locator('.changes').waitFor()
+  console.log('PASS 分类差额和明细返回 4E')
+  await a.ctx.close()
+
+  // Advance the server clock during an offline page close and reopen.
+  now=Date.parse('2026-03-31T15:59:00Z')
+  const extra=await device(browser,url,390,844)
+  active=extra.page
+  await extra.page.clock.setFixedTime(new Date(now))
+  await extra.page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await book(extra.page,'空白测试')
+  await extra.ctx.setOffline(true)
+  await extra.page.locator('.sync-state.alert').waitFor()
+  await click(extra.page,'记一笔')
+  await dialog(extra.page).getByLabel('金额',{exact:true}).fill('28')
+  assert.equal(await dialog(extra.page).locator('input[type=date]').inputValue(),'2026-03-31')
+  await dialog(extra.page).getByRole('button',{name:'居住',exact:true}).click()
+  await dialog(extra.page).getByLabel('项目名称',{exact:true}).fill('跨月补传')
+  await click(extra.page,'保存到本机')
+  await waitClose(extra.page)
+  await extra.page.close()
+  now+=120000
+  const after=await extra.ctx.newPage()
+  active=after
+  await after.clock.setFixedTime(new Date(now))
+  await after.goto(url)
+  await after.locator('.queue-item').filter({hasText:'跨月补传'}).waitFor()
+  await extra.ctx.setOffline(false)
+  await after.locator('.sync-state:not(.alert)').filter({hasText:'已同步'}).waitFor()
+  await after.locator('.queue-item').waitFor({state:'hidden'})
+  const actual=db.entries('blank').filter(e=>e.title==='跨月补传')
+  assert.equal(actual.length,1)
+  assert.equal(actual[0].date,'2026-03-31')
+  assert.equal(today('Asia/Shanghai',actual[0].created),'2026-04-01')
+  console.log('PASS 3 月 31 日离线，4 月 1 日补传归原月 3A')
+  await extra.ctx.close()
+  assert.deepEqual(errors,[])
+}catch(e){
+  if(active&&!active.isClosed()) {
+    console.error((await active.locator('body').innerText()).slice(-450))
+    await capture(active,'reliability-error',false)
+  }
+  throw e
+}finally{await env.dispose()}

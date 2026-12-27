@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>MyBill 0.6.0 · 备份与恢复</title>
+<style>
+:root{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;color:#1d1d1f;background:white;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1030px;padding:0 34px 54px;overflow-wrap:anywhere}
+header,nav,.grid{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
+header{justify-content:space-between;border-bottom:1px solid #e8e8ed;min-height:68px;padding:14px 0}
+header strong{font-size:20px;letter-spacing:-.02em}
+header span,figcaption,footer{font-size:14px;color:#65676f}
+nav{font-size:15px;padding:10px 0 28px;gap:4px 22px}
+nav a{color:#146653;text-underline-offset:5px;min-height:42px;display:inline-flex;align-items:center}
+h1,h2,h3{font-weight:600;line-height:1.35;letter-spacing:-.02em;margin:0 0 14px}
+h1{font-size:34px;margin-top:47px}
+h2{font-size:24px}
+h3{font-size:18px;margin-top:24px}
+p{margin:9px 0;max-width:66ch}
+section{border-top:1px solid #dedee3;padding:38px 0;scroll-margin:10px}
+li+li{margin-top:12px}
+ol{padding-left:1.45em}
+li::marker{color:#146653;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,315px);align-items:start;gap:28px 48px}
+figure{margin:0;min-width:0}
+figure img{width:100%;height:auto;display:block;border:1px solid #e8e8ed}
+figcaption{margin-top:10px}
+figure.wide{max-width:840px;margin-top:24px}
+summary{color:#146653;cursor:pointer;min-height:44px;display:list-item;font-weight:500;padding:10px 0}
+details{margin-top:12px}
+footer{border-top:1px solid #dedee3;padding-top:22px}
+@media(max-width:760px){
+  body{padding:0 20px 40px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:28px;margin-top:30px}
+  h2{font-size:21px}
+  figure:not(.wide){max-width:320px;margin:auto}
+  section{padding:28px 0}
+  header{gap:4px 20px}
+  nav{padding-bottom:20px;gap:2px 18px}
+}
+</style>
+</head>
+<body>
+<header><strong>MyBill</strong><span>0.6.0 · 本地测试版</span></header>
+<main>
+<h1>备份与恢复</h1>
+<p>手机和电脑分别打开「设置 → 备份与恢复」。先用虚构数据完成一次导出和解密预览，再决定如何保管副本。</p>
+<nav aria-label="本页导航"><a href="#keys">保存密钥</a><a href="#auto">自动备份</a><a href="#restore">换机恢复</a><a href="#compare">找回记录</a><a href="#repair">常见问题</a></nav>
+<section id="keys">
+<div class="grid">
+<div><h2>先保管好恢复密钥</h2>
+<ol>
+<li>在一台设备上点「生成恢复密钥」，再点「保存密钥文件」。将 <strong>.key</strong> 文件存到安全的本地位置。密钥文件本身没有密码。</li>
+<li>点「选择已保存的密钥」，重新打开刚才的文件。验证通过后，设备只保存用于加密的公钥。</li>
+<li>在另一台设备上可以选「使用已有密钥」。两端也可以分别生成密钥，届时需要按尾号区分。密钥不会随同步传输。</li>
+</ol>
+<p><strong>密钥和副本请分开保管。</strong>遗失密钥后无法解密旧副本。请勿将密钥发给他人或 Agent。</p>
+</div>
+<figure><img src="04-phone.png" alt="手机设置内的备份与恢复，有生成密钥、使用已有密钥和从文件恢复三个入口"><figcaption>已有文件时可直接恢复，无需先生成新密钥。</figcaption></figure>
+</div>
+<details><summary>查看电脑端入口</summary><figure class="wide"><img src="01-desktop.png" alt="电脑端首次打开备份设置"><figcaption>两端入口相同，授权分别保存在本机。</figcaption></figure></details>
+</section>
+<section id="auto">
+<div class="grid"><div>
+<h2>选择本地文件夹</h2>
+<p>点「选择文件夹并开启」，选一个专用的本地目录。手机可在系统文件选择器的内部存储下新建文件夹。电脑可选单独的本地磁盘。请避开会上传到云端的目录。</p>
+<p>看到「最近成功」后，展开「自动备份记录」即可查看日期和文件大小。每次使用时检查是否需要备份，账本有变更会更新当天的副本，保留最近 30 个备份日。</p>
+<h3>卸载、换机或重要操作前</h3>
+<p>点「立即备份」并等待读回校验成功。另点「手动加密导出」保存一份 <strong>.billbak</strong> 到独立介质。手动文件不会被自动轮换清理。</p>
+<p>同一台手机上的另一个文件夹不能防止整机丢失。独立介质上的密钥和备份也要分开存放。</p>
+</div>
+<figure><img src="06-verified.png" alt="手机显示最近成功时间、文件夹和手动加密导出入口"><figcaption>成功提示仅在写入并核对文件后出现。</figcaption></figure>
+</div>
+<details><summary>查看电脑端的自动备份记录</summary><figure class="wide"><img src="02-daily.png" alt="桌面端展开自动备份记录"><figcaption>点日期打开已保存的副本。</figcaption></figure></details>
+</section>
+<section id="restore">
+<div class="grid"><div>
+<h2>在空白设备恢复</h2>
+<ol>
+<li>点「从文件恢复」选择 .billbak，点「选择密钥并预览」打开对应 .key。</li>
+<li>核对时间、有效笔数、收入、净支出、回收站和近期历史。「核对副本小计」可展开两种退款口径。</li>
+<li>确认预计结余与原账本一致，点「核对恢复结果 → 确认恢复」。返回概览和明细复核。</li>
+</ol>
+<p>新设备保留自己的身份，需重新选择备份目录。旧设备的配对密钥不会导入。两端都已配对时，恢复后仍需本人发起同步。</p>
+</div>
+<figure><img src="05-restore.png" alt="恢复预览显示三笔账目和预计结余"><figcaption>虚构示例中，1,000.10 元收入扣除 30.01 元净支出后，结余为 970.09 元。</figcaption></figure>
+</div>
+</section>
+<section id="compare">
+<h2>找回误删或改错的记录</h2>
+<p>近 30 天的单笔误删，先到「设置 → 修改历史与回收站」。需要从副本找回时，选择正确的备份日期并解密。已有账目默认保留，副本中的删除不会删除本机记录。勾选要找回、改回或保留两笔的项目，核对结果再确认。</p>
+<p>已开启自动备份时，会先在授权文件夹保存一份恢复前副本。如果无法保存就停止恢复。只保留最近一次恢复前副本。</p>
+<figure class="wide"><img src="08-select.png" alt="勾选将一笔餐费从三十八元零一分改回三十二元零一分"><figcaption>预览会显示本机和副本的金额。私人备注不展开。恢复后的同步会把已确认的变更传到另一端。</figcaption></figure>
+<details><summary>查看未勾选时的默认结果</summary><figure class="wide"><img src="07-compare.png" alt="未选择时保留本机已有金额"><figcaption>没有需要恢复的变更时，确认按钮保持不可用。</figcaption></figure></details>
+</section>
+<section id="repair">
+<h2>常见问题</h2>
+<h3>电脑关机或手机关闭应用</h3>
+<p>两端互不依赖。应用完全关闭时不写文件，下一次打开补做当前快照，无法补回关闭期间每一天的状态。</p>
+<h3>目录失效或空间不足</h3>
+<p>检查存储空间、磁盘连接和目录授权，再点「重试备份」。更换目录时先在「管理备份」停用原文件夹。旧文件保留，仍可通过「从文件恢复」打开。</p>
+<h3>密钥不匹配或副本损坏</h3>
+<p>保留原件，重选配套密钥，或试另一日期的完整副本。预览后有新记录时要重新预览。原来 4173 演示账本的测试文件不能直接导入。</p>
+<details><summary>查看目录授权失败的提示</summary><figure class="wide"><img src="03-retry.png" alt="提示重新授权备份文件夹并显示重试按钮"><figcaption>最近成功时间仍指向上一次完整副本。</figcaption></figure></details>
+</section>
+</main>
+<footer>离线图解 · 仅虚构账目。电脑和安卓内置页面来自隔离测试，系统选择器与目录授权采用模拟环境。</footer>
+</body>
+</html>

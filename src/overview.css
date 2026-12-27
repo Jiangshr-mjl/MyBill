@@ -1,0 +1,137 @@
+/* Let the amounts set the hierarchy. The only graphic on the page is the data. */
+.overview-grid{container:overview / inline-size;min-width:0}
+.balance-panel{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(34px,5vw,88px);
+  align-items:start;padding:23px 0 38px;border-bottom:1px solid var(--line)
+}
+.balance-main,.balance-split{min-width:0}
+.balance-hd,.balance-caption{color:var(--muted);font-weight:400;font-size:15px;line-height:1.5}
+.balance-hd{gap:12px;flex-wrap:wrap}
+.balance-num{
+  display:flex;align-items:baseline;gap:.07em;white-space:nowrap;
+  margin-top:7px;text-align:left;font-size:clamp(40px,4.6cqi,58px);
+  font-weight:600;letter-spacing:-.038em;line-height:1.15;
+}
+.balance-num span{font-size:.74em;font-weight:500}
+.balance-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.balance-split button{display:flex;min-width:0;align-items:flex-start;flex-direction:column;gap:8px;text-align:left}
+.balance-split .price{font-size:clamp(21px,2.45cqi,31px);font-weight:550;letter-spacing:-.028em}
+.balance-panel button:hover .price,.balance-num:hover{color:var(--brand)}
+.balance-panel.wide-amount{align-items:center}
+.wide-amount .balance-num{font-size:clamp(27px,3.9cqi,48px)}
+.wide-amount .balance-num.extra-long{font-size:3cqi}
+.wide-amount .balance-split{display:grid;grid-template-columns:1fr;gap:12px;padding:0}
+.wide-amount .balance-split button{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.wide-amount .balance-split .price{font-size:clamp(16px,2cqi,23px)}
+.starter .empty{padding:clamp(42px,8vw,105px) 8px 28px}
+.starter .empty strong{font-size:21px}
+.starter .empty .add{margin-top:14px;min-width:136px;border-radius:22px}
+.starter-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 20px}
+@media(min-width:901px){.starter-links .mobile-install{display:none}}
+.page-home .main-frame>.text-btn{margin:auto}
+.home-columns,.insight-grid{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  column-gap:clamp(34px,5vw,88px);margin-top:31px;align-items:start
+}
+.home-charts,.insight-grid .composition{min-width:0}
+.home-charts>.composition,.top-expenses{margin-top:29px;padding-top:24px;border-top:1px solid var(--line)}
+.insight-grid{grid-template-rows:auto 1fr}
+.insight-grid .composition{grid-column:2;grid-row:1 / span 2;align-self:stretch}
+.insight-grid .top-expenses{grid-column:1;grid-row:2}
+@container overview (width < 850px){
+  .balance-panel{padding:14px 0 27px}
+  .balance-num{font-size:5.5cqi}
+  .balance-split{gap:12px}
+  .balance-split .price{font-size:2.65cqi}
+}
+@media(max-width:900px){
+  .balance-panel{padding:0 0 24px}
+}
+@media(max-width:713px){
+  .balance-hd>span{display:none}
+  .balance-hd small{margin-bottom:6px}
+  .balance-num{margin-top:0}
+}
+@container overview (width < 670px){
+  .balance-panel{grid-template-columns:minmax(0,1fr);gap:22px}
+  .balance-num{font-size:clamp(36px,11.6cqi,48px)}
+  .balance-split{gap:16px;padding:0}
+  .balance-split button{gap:3px}
+  .balance-split .price{font-size:clamp(18px,5.7cqi,23px);font-weight:550}
+  .balance-caption{font-size:14px}
+  .balance-panel.wide-amount{gap:14px}
+  .wide-amount .balance-num{font-size:clamp(25px,9cqi,39px)}
+  .wide-amount .balance-num.extra-long{font-size:min(6.6cqi,32px)}
+  .wide-amount .balance-split{gap:2px}
+  .wide-amount .balance-split button{min-height:34px}
+  .wide-amount .balance-split .price{font-size:clamp(16px,5cqi,21px)}
+}
+/* The bar, label and exact amount are one keyboard and pointer target. */
+.composition{min-width:0;container:parts / inline-size}
+.composition-body{min-width:0}
+.composition-total,.category-path{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.composition-total,.category-path{justify-content:space-between;min-height:55px;padding:8px 0;border-bottom:1px solid var(--line)}
+.category-path strong{margin-right:auto}
+.composition-total .price,.category-path .price{font-weight:600;color:var(--ink);font-size:17px}
+.break-tabs{margin:2px 0 8px}
+.category-path strong,.composition-total>span:first-child{overflow-wrap:anywhere;color:var(--secondary)}
+.category-path .text-btn{font-weight:400}
+.legend{
+  --tracks:minmax(64px,1fr) minmax(42px,1.65fr) 3.5em minmax(5.4em,max-content);
+  --space:12px;
+  min-width:0;font-size:14px
+}
+.legend:has(.negative){--tracks:minmax(64px,1fr) minmax(64px,2fr) minmax(6em,max-content)}
+.legend:has(.masked-part){--tracks:1fr auto}
+.part{
+  display:grid;grid-template-columns:var(--tracks);
+  align-items:center;width:100%;min-height:48px;column-gap:var(--space);row-gap:6px;
+  padding:10px 0;color:var(--ink);text-align:left;font-size:14px
+}
+/* Shared tracks keep every bar on the same scale, including long amounts. */
+@supports (grid-template-columns:subgrid){
+  .legend{display:grid;grid-template-columns:var(--tracks);column-gap:var(--space)}
+  .part{grid-column:1 / -1;grid-template-columns:subgrid}
+}
+.part-label{min-width:0;overflow-wrap:anywhere}
+.part-percent{color:var(--muted);font-size:13px;text-align:right}
+.part .price{font-size:15px;text-align:right;font-weight:500}
+.part:hover,.part:focus-visible{color:var(--brand)}
+.barline{position:relative;display:block;height:5px;background:var(--selected);border-radius:3px}
+.barline i{position:absolute;height:100%;border-radius:inherit;background:var(--green)}
+.part:hover .barline i,.part:focus-visible .barline i{background:var(--dark)}
+.part.negative .barline::after{content:"";position:absolute;left:50%;top:-5px;height:15px;width:1px;background:var(--muted)}
+.negative-note{color:var(--secondary);font-size:13px;margin:14px 0 4px}
+@container parts (width < 390px){
+  .legend{--space:8px;--tracks:minmax(58px,1fr) minmax(40px,1.1fr) 3.25em minmax(5.3em,max-content)}
+  .part .price{font-size:14px}
+  .legend:has(.long-price){--tracks:1fr 3.5em auto}
+  .legend:has(.negative .long-price){--tracks:1fr auto}
+  .legend:has(.long-price) .barline{grid-row:2;grid-column:1 / -1}
+}
+@container parts (width < 315px){
+  .legend{--tracks:1fr 3.25em auto;--space:6px}
+  .part:not(.negative) .barline{grid-row:2;grid-column:1 / -1}
+}
+.trend-panel .section-head{margin-bottom:17px}
+.plot{position:relative;min-width:0}
+.plot>svg{display:block;max-width:100%}
+.plot text{fill:var(--muted);font-size:12px}
+.plot-targets{position:absolute;top:0;bottom:22px}
+.plot-targets button{position:absolute;top:0;bottom:0;min-width:0}
+.plot-targets button:first-child::before,.plot-targets button:last-child::after{position:absolute;content:"";top:0;bottom:0;width:10px}
+.plot-targets button:first-child::before{right:100%}
+.plot-targets button:last-child::after{left:100%}
+.plot-targets button:focus-visible{outline-offset:0}
+.chart-pop{position:absolute;top:18px;border-radius:6px;padding:7px 10px;background:var(--ink);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap;max-width:100%}
+.touch-point{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px}
+.touch-point .text-btn{flex-wrap:wrap;max-width:calc(100% - 88px)}
+.touch-point .price{margin-left:6px;font-size:15px}
+.masked{text-align:center;color:var(--muted);padding:28px 12px}
+.day-total{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px auto;color:var(--brand)}
+.day-total .price{font-size:21px;font-weight:600}
+
+@media(max-width:759px){
+  .home-columns,.insight-grid{display:flex;flex-direction:column;gap:0;margin-top:21px;align-items:stretch}
+  .home-charts,.insight-grid .composition,.home-charts>.composition,.top-expenses{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+}

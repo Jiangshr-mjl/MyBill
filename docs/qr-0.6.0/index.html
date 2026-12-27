@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>MyBill · 无线直连、安装与配对</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1d1d1f;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI",sans-serif}
+main{width:min(1060px,90%);margin:0 auto 72px}
+.portraits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;max-width:700px;margin:24px auto}
+@media(max-width:600px){.portraits{grid-template-columns:minmax(0,320px);justify-content:center}}
+.portraits.wide-pair{max-width:100%}
+nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:21px 0;border-bottom:1px solid #e4e5e6}
+nav strong{margin-right:auto;font-size:21px;line-height:1.4;letter-spacing:-.8px}
+a{color:#146653;text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:50px 0 32px;max-width:760px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,4vw,45px);line-height:1.2;letter-spacing:-.04em;margin:8px 0 18px}
+h2{font-size:24px;line-height:1.35;margin:5px 0 15px;letter-spacing:-.5px}
+h3{font-size:18px;margin-bottom:8px}
+p+p{margin-top:14px}
+small,figcaption{font-size:14px;color:#60636a}
+b{color:#146653;font-weight:600}
+section{border-top:1px solid #e4e5e6;padding:36px 0}
+article{display:grid;grid-template-columns:minmax(226px,.74fr) minmax(0,1.75fr);gap:40px}
+section img{width:100%;height:auto;display:block;border:1px solid #e6e7e8;border-radius:9px}
+figcaption{margin-top:12px}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:26px}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:22px;margin-top:24px;align-items:start}
+summary{font-weight:600;cursor:pointer;padding:12px 0;color:#146653}
+details{margin-top:18px}
+details img{max-width:820px}
+footer{font-size:14px;color:#60636a;border-top:1px solid #e4e5e6;padding-top:22px}
+@media(max-width:740px){
+ nav{gap:13px;font-size:14px;padding:16px 0}
+ nav strong{font-size:19px}
+ header{padding:32px 0 24px}
+ section{padding:27px 0}
+ article,.pair,.phones{grid-template-columns:1fr;gap:18px}
+ .phones img,.pair figure:last-child img{width:min(100%,320px);margin:auto}
+ .phones figure+figure{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><strong>MyBill</strong><a href="#direct">无线直连</a><a href="#daily">日常直连</a><a href="#install">局域网安装</a><a href="#connect">配对</a><a href="#sync">局域网同步</a><a href="#about">关于</a></nav>
+<header>
+<small>安卓与 Windows　·　0.6.0 本地测试版</small>
+<h1>在校园网，用无线直连</h1>
+<p>手机和电脑各自记账。需要同步时，电脑短暂建立一个只供连接的 Wi-Fi。已配对的两端都更新到 0.6.0 后，可以直接看<a href="#daily">日常同步</a>。使用家里能互访的 Wi-Fi 时，仍可选择<a href="#install">原来的局域网方式</a>。</p>
+<p><b>请只使用虚构账目。</b> 以下画面来自模拟设备。二维码和连接信息已遮挡。实际系统弹窗、能否保持校园网和防火墙放行情况，需在本人的设备上验证。</p>
+</header>
+<section id="direct"><article>
+<div><b>直连 01　电脑</b><h2>临时建立连接</h2>
+<p>关闭旧版并双击桌面 MyBill。进入「手机安装与配对」→「无线直连」→「开启无线直连」。电脑 Wi-Fi 需要保持开启。无需手动打开移动热点。</p>
+<p>请保持电脑窗口打开。直连最多持续 10 分钟，过期可以重新开启。</p></div>
+<figure><img src="11-direct-start.png" alt="电脑同步中心中开启无线直连按钮"><figcaption>普通局域网接收和无线直连可以切换。直连不会在启动时自行开启。</figcaption></figure>
+</article>
+</section>
+<section>
+<b>直连 02　没有新版安卓应用时</b><h2>先加入临时 Wi-Fi，再下载</h2>
+<p>电脑点「扫码安装安卓版」或「更新安卓版」。用手机系统扫一扫加入电脑显示的网络。也可展开电脑上的 Wi-Fi 名称与密码，在手机 WLAN 手动加入。系统提示该网络无法上网时，选「保持连接」。</p>
+<div class="portraits wide-pair">
+<figure><img src="13-direct-join.png" alt="先扫码加入电脑的直连网络"><figcaption>第一张是 Wi-Fi 码。手机已连上该网络后，电脑点「已连接，显示下载码」。</figcaption></figure>
+<figure><img src="14-direct-download.png" alt="进入临时网络后用手机浏览器打开下载页"><figcaption>用系统扫一扫扫下载码。下载并安装 APK，旧版直接覆盖更新，保留原数据。下载完成前别关闭电脑上的窗口。</figcaption></figure>
+</div>
+<p>电脑点「已安装，显示配对码」。已配对时关闭安装码即可，无需重配。下载页面只有安装包，使用本地 HTTP，请在自己的设备上操作。</p>
+</section>
+<section>
+<b>直连 03　首次配对</b><h2>用手机 MyBill 扫电脑配对码</h2>
+<div class="pair">
+<figure><img src="12-direct-pair.png" alt="电脑显示直连地址和配对码"><figcaption>电脑上是配对码时，手机打开 MyBill → 我的账本 → 无线直连 → 扫码配对。请勿把配对码或 Wi-Fi 密码发给他人。</figcaption></figure>
+<figure><img src="15-direct-confirm.png" alt="手机扫码后请核对电脑地址，确认前不会合并"><figcaption>核对电脑地址，点「直连并配对」。Android 13 及以上按需允许「附近的设备」，再核对系统提示的网络名称。</figcaption></figure>
+</div>
+<details><summary>手机没有显示连接提示，或我想手动连接</summary>
+<p>旧系统、拒绝授权或自动连接失败时，在手机 WLAN 中手动加入电脑显示的网络。已经连上下载用的临时网络时，可直接在 MyBill 点「手动连接」→「已连接，配对并同步」。还没扫码且相机不可用时，选「手动配对」并填写电脑上显示的直连地址及配对码。两端已配对时只需要直连地址。</p>
+<figure style="max-width:320px;margin:20px auto"><img src="16-manual.png" alt="手机拒绝自动连接授权后，显示手动连接方法"><figcaption>若暂时离开了校园网，操作完成后请确认手机已回到原网络。</figcaption></figure>
+</details>
+</section>
+<section id="daily">
+<b>直连 04　已配对的两端</b><h2>电脑开启，手机点同步</h2>
+<p>电脑进入「无线直连」并开启。手机在「我的账本」选择「无线直连」后点「直连同步」。完成一次自动直连后，手机首页右上角可以直接发起。通常无需再扫码，系统仍可能要求确认。若对账时有差异，请核对后再确认。</p>
+<article style="margin-top:24px"><div>
+<p>同步后手机释放本次自动连接，电脑随后结束直连。网络名称首次配对后会更换，手动选网时以当前显示为准。</p>
+<p>再次同步时先在电脑重新开启直连。手机如有未确认变更，重新同步即可核对。两端配对的账本包括私人备注及近期修改历史。</p>
+</div><figure><img src="19-direct-daily.png" alt="已配对电脑等待手机同步"><figcaption>电脑显示直连已开启。按「停止直连」也可提前结束。</figcaption></figure></article>
+<div class="portraits">
+<figure><img src="18-direct-daily.png" alt="手机已配对，显示直连同步按钮"><figcaption>已配对，点「直连同步」。手机的双 Wi-Fi 能力由系统报告，校园网能否保持需要实测。</figcaption></figure>
+<figure><img src="17-direct-success.png" alt="已同步，手机显示收发笔数和待确认变更数"><figcaption>检查收发笔数、上次同步时间、本机未确认变更，再核对两端的明细与结余。</figcaption></figure>
+</div>
+<details><summary>直连没有成功</summary>
+<p>请先检查电脑和手机 Wi-Fi 是否打开。若电脑正在投屏或使用移动热点，请先结束该操作再试。手机可手动选网。电脑依然无法开启时，可使用下方局域网方式。请勿关闭系统防护。</p>
+<p>手机第一次配对时若提示本机已保存，先看电脑是否已经配对。电脑已配对就重新开启直连，再点一次同步。电脑仍显示配对码时，点手机「电脑仍显示配对码？重新扫码」，只扫原电脑上的码。</p>
+</details>
+</section>
+<section id="install"><article>
+<div><b>局域网 01　电脑</b><h2>使用能互访的 Wi-Fi 或热点</h2>
+<p>双击桌面的 MyBill，点左下角「手机安装与配对」。窗口较窄时，点「我的账本」也能进入。</p>
+<p>选择正确的 WiFi 或热点地址，点「扫码安装安卓版」。</p>
+<p>手机已安装 0.6.0 时，直接点「开启接收」，跳到<a href="#connect">配对步骤</a>。</p></div>
+<figure><img src="01-computer.png" alt="电脑同步中心，有扫码安装安卓版与开启接收按钮"><figcaption>电脑只在你选择后开放对应入口。没有可选地址时，检查 WiFi 后点「刷新地址」。</figcaption></figure>
+</article></section>
+<section>
+<b>02　手机系统相机</b><h2>扫安装码，下载并安装</h2>
+<p>用手机系统相机或系统扫一扫打开安装页，点「下载 MyBill」。下载完成后，打开 APK 并按安卓提示安装。原来装过这台电脑提供的 0.4 系列或 0.5.0 时，请直接更新，保留应用数据。</p>
+<div class="pair">
+<figure><img src="02-install.png" alt="在电脑生成安装码，底部为已安装显示配对码"><figcaption>下载完成前保留此窗口。安装码在 10 分钟内有效。打开失败时，点「网址打不开？」查看处理步骤。</figcaption></figure>
+<figure><img src="03-phone-download.png" alt="安卓手机浏览器显示下载 MyBill 按钮"><figcaption>核对显示的应用名和版本。若出现安装来源授权提示，请先确认是自己电脑上的文件。</figcaption></figure>
+</div></section>
+<section id="connect"><article>
+<div><b>03　回到电脑</b><h2>切换到配对码</h2>
+<p>点「已安装，显示配对码」。电脑会停止提供安装包，显示另一张二维码。</p>
+<p>配对码 10 分钟内有效。只给自己的手机扫，配对成功后失效。切勿截图或转发。</p>
+</div>
+<figure><img src="04-pair.png" alt="电脑显示配对信息，手动配对码默认收起"><figcaption>配对用手机里的 MyBill 扫码。若已配对，保留原连接即可，升级后无需重新配对。</figcaption></figure>
+</article></section>
+<section>
+<b>04　安卓 MyBill</b><h2>扫码后确认电脑地址</h2>
+<p>点手机顶部「我的账本」→「扫码配对」。首次扫码时允许使用相机。对准电脑上的第二张码，识别后相机自动关闭。核对电脑地址，点「配对并同步」。</p>
+<div class="phones">
+<figure><img src="05-scan.png" alt="手机同步中心的扫码配对按钮"><figcaption>相机只在扫码时使用。无法使用相机时也可选「手动配对」。</figcaption></figure>
+<figure><img src="08-camera.png" alt="手机取景框上方提示两端须连接同一网络"><figcaption>在取景框上方确认同网要求，扫码时对准电脑。示例已遮挡取景画面。</figcaption></figure>
+<figure><img src="06-confirm.png" alt="识别后显示电脑地址和配对并同步按钮"><figcaption>确认后才会传输。两端会共享账目、私人备注及近期历史。</figcaption></figure>
+</div></section>
+<section id="sync"><article><div>
+<b>以后使用</b><h2>两端分别记账，手机点一次同步</h2>
+<p>电脑关机时手机也能记账。要同步时，再连到同一网络，保持电脑 MyBill 显示「正在接收」，手机首页右上角点「同步」。没有新变更时，再点一次会显示收到和发送均为 0 笔。</p>
+<p>若出现相似记录或并发修改，请先核对，再确认。</p></div>
+<figure style="max-width:320px;margin:auto"><img src="07-linked.png" alt="手机同步成功，两端各收发一笔账目"><figcaption>两端完成同步，手机显示上次同步时间。</figcaption></figure></article>
+<details><summary>扫完安装码，页面一直打不开</summary><p>可关闭安装码后改用<a href="#direct">无线直连</a>。也可以让电脑连接手机热点，在同步中心点「刷新地址」，再生成新的安装码。路由器隔离、防火墙或浏览器下载策略可能阻止访问。无需关闭整机安全防护。</p></details>
+<details><summary>扫码后无法配对</summary><p>确认第二个码由自己的电脑生成。核对两端时间，电脑停止接收并重新开启，手机再扫新码。相机被拒绝时，仍可在「我的账本」中手动配对。</p></details>
+<details><summary>手机系统拦截安装</summary><p>请先核对安装来源与文件，不要关闭安全检测。若旧包签名与本次不同，请保留原应用和数据。安装或更新需要在手机上自行确认。</p></details>
+</section>
+<section id="about">
+<b>设置</b><h2>在「关于 MyBill」查看使用说明</h2>
+<p>手机和电脑都可以打开「设置」→「关于 MyBill」。这里有版本号及本机存储、安装更新、局域网同步、无线直连、隐私权限和统计口径。点开需要的部分即可。</p>
+<div class="portraits">
+<figure><img src="09-settings.png" alt="设置的应用分组下有同步中心和关于 MyBill"><figcaption>在设置的「应用」分组进入。</figcaption></figure>
+<figure><img src="10-about.png" alt="关于 MyBill 面板，列出版本与六组选项"><figcaption>点击标题展开说明。测试版请只使用虚构账目。</figcaption></figure>
+</div></section>
+<footer>仅使用虚构数据。示例来自隔离测试环境和虚拟相机，未在你的手机与实际网络上验证。同步会传播删除，请勿将它当作独立备份。</footer>
+</main>
+</body></html>

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import { setup,device,click,dialog,fit,errors,book } from './support.ts'
+import type { Draft } from '../shared/model.ts'
+const env=await setup()
+try{
+  const {page:p}=await device(env.browser,env.url,390,844)
+  assert.equal(env.browser.contexts().length,1)
+  await click(p,'分析')
+  await click(p,'上一期')
+  const metric=async(value:string)=>p.locator('.metrics').filter({hasText:value}).waitFor()
+  const back=async()=>{await click(p,'返回上一级');await p.locator('.insights-summary').waitFor()}
+  await metric('4,500.00')
+  for(const [k,v] of [['学习','300.00'],['餐饮','80.00'],['交通','20.00'],['合计','400.00']]){
+    await p.locator('.changes-grid').filter({hasText:k}).filter({hasText:'+¥'+v}).waitFor()
+  }
+  await click(p,'学习本期明细')
+  await p.locator('.ledger-count').filter({hasText:'400.00'}).waitFor()
+  assert.equal(await p.locator('.ledger-line').count(),2)
+  await back()
+  await p.locator('.date-label').filter({hasText:'2026年11月'}).waitFor()
+  await metric('4,500.00')
+  await click(p,'上一期')
+  await metric('4,100.00')
+  console.log('PASS 仅开手机窗口，10 月与 11 月分类增量逐项核对，学习下钻返回原月 4E')
+  const meal:Draft={kind:'expense',category:'meal',title:'两标签午饭',date:'2026-04-03',account:'card',tags:['work','weekend'],cents:8000}
+  const {ledger}=env
+  ledger.add('blank',{op:'meal',draft:meal})
+  ledger.add('blank',{op:'extra',draft:{...meal,account:'wechat',title:'其他账户',cents:8100}})
+  ledger.add('blank',{op:'before',draft:{...meal,date:'2026-04-02',cents:5600}})
+  ledger.add('blank',{op:'after',draft:{...meal,date:'2026-04-04',cents:5700}})
+  await book(p,'空白测试')
+  await click(p,'分析')
+  await click(p,'自定义')
+  await dialog(p).getByLabel('开始日期').fill('2026-04-03')
+  await dialog(p).getByLabel('结束日期').fill('2026-04-03')
+  await click(p,'应用日期')
+  await metric('161.00')
+  await click(p,'筛选')
+  for(const label of ['工作日','周末','储蓄卡'])await dialog(p).getByRole('button',{name:label,exact:true}).click()
+  await click(p,'应用筛选')
+  await metric('80.00')
+  await p.locator('.part').filter({hasText:'餐饮'}).click()
+  await p.locator('.part').filter({hasText:'堂食'}).click()
+  await p.locator('.ledger-count').filter({hasText:'80.00'}).filter({hasText:'共 1 笔'}).waitFor()
+  await back()
+  await p.locator('.part').filter({hasText:'堂食'}).waitFor()
+  assert.equal(await p.locator('.active-filters button').count(),4)
+  await click(p,'上一期')
+  await metric('56.00')
+  await click(p,'下一期')
+  await metric('80.00')
+  await click(p,'日')
+  await metric('80.00')
+  for(const cycle of ['周','月','年']){
+    await click(p,cycle)
+    if(cycle==='月')assert.equal(await p.locator('.date-label').innerText(),'2026年4月')
+    await metric('193.00')
+    await fit(p,cycle+'报')
+  }
+  await click(p,'日')
+  assert.equal(await p.locator('.date-label').innerText(),'2026.04.03')
+  await metric('80.00')
+  assert.deepEqual(errors,[])
+  console.log('PASS 多标签去重与账户交集，明细返回、日期切换、日、周、月、年与自定义范围 4B/4C')
+}finally{await env.dispose()}

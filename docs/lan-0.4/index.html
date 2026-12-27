@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'">
+<title>MyBill 0.6.0 · 本地同步实测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#181d25;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;padding:52px clamp(20px,4vw,48px);margin:auto}
+header{max-width:790px;margin-bottom:32px}
+header strong,small{color:#126651;font-size:14px;font-weight:630}
+h1,h2,p,figure{margin:0}
+h1{margin:12px 0;font-size:clamp(30px,5vw,50px);line-height:1.18;letter-spacing:-.034em}
+p,figcaption{color:#545e69}p{max-width:800px}
+nav{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:20px}
+a{color:#126651;text-underline-offset:5px}
+section{padding:32px 0 42px;border-top:1px solid #dadfe2;scroll-margin-top:8px}
+h2{font-size:clamp(22px,3vw,29px);font-weight:640;letter-spacing:-.02em;margin-bottom:6px}
+section>div{display:grid;align-items:start;gap:clamp(16px,2.4vw,32px);margin-top:28px}
+.pair{grid-template-columns:1fr 3.15fr}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{min-width:0}figure a{display:block}
+img{display:block;width:100%;border:1px solid #dfe3e6;border-radius:10px;background:#fafafa}
+figcaption{font-size:14px;line-height:1.58;padding:12px 2px 0}
+figcaption b{color:#20262e;display:block;font-weight:610}
+footer{border-top:1px solid #dadfe2;padding-top:24px;color:#54606a;font-size:14px}
+.note{display:grid;gap:18px;align-content:start;padding:18px 8px}
+.note strong{display:block;font-size:28px;color:#172e26;line-height:1.3}
+@media(max-width:760px){main{padding-top:32px}.pair,.trio{grid-template-columns:1fr}.mobile{max-width:380px;margin:auto}.note{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>MyBill　/　0.6.0　·　虚构账本</strong>
+<h1>两端独立记账，按需同步</h1>
+<p>这些截图取自本机自动化验收。手机端在 Chromium 触屏环境中加载测试 APK 里的页面，Java 联网代码通过本机回环连接电脑端。未连接真实手机、WiFi、热点或云服务。点任一图片可以查看原图。</p>
+<nav><a href="#alone">离线使用</a><a href="#pair">首次同步</a><a href="#review">差异核对</a><a href="#ledger">双端明细</a></nav>
+</header>
+<section id="alone">
+<h2>电脑端浏览器和启动服务都已关闭</h2>
+<p>手机模拟端离线打开，先记午餐。重开后查账、看备注、修改金额、加记地铁、登记退款和查看分析。电脑也单独完成了关服后的 PWA 冷启动。</p>
+<div class="trio">
+<figure class="mobile"><a href="phone-alone.png"><img src="phone-alone.png" width="390" height="844" style="height:auto" alt="手机模拟端独立记账，结余负 48.10 元"></a><figcaption><b>断网仍可记账</b>午餐 32.10 元，地铁 18.00 元，退款 2.00 元。</figcaption></figure>
+<figure class="mobile"><a href="phone-analysis.png"><img src="phone-analysis.png" alt="手机模拟端离线查看 48.10 元净支出"></a><figcaption><b>账本和分析使用同一份本地数据</b>净支出为 48.10 元，与三笔明细一致。</figcaption></figure>
+<figure class="mobile"><a href="phone-quick.png"><img src="phone-quick.png" alt="配对后手机首页右上角显示同步按钮"></a><figcaption><b>完成配对后</b>以后从手机首页右上角点“同步”。同网时两端仍可以分别记账。</figcaption></figure>
+</div>
+</section>
+<section id="pair">
+<h2>首次配对，两端合计五笔</h2>
+<p>电脑另记 1,000.10 元收入和 0.29 元购物。第一次同步后，两端各有五笔，结余 951.71 元。未拍摄配对码。</p>
+<div class="pair">
+<figure class="mobile"><a href="phone-connected.png"><img src="phone-connected.png" alt="手机同步中心收到两笔并发送三笔"></a><figcaption><b>手机发起</b>收到 2 笔，发送 3 笔。</figcaption></figure>
+<figure><a href="desktop-connected.png"><img src="desktop-connected.png" alt="电脑显示已完成同步和本机记录数"></a><figcaption><b>电脑接收</b>图中地址仅为模拟示例，实际配对用电脑自己显示的地址。</figcaption></figure>
+</div>
+</section>
+<section id="review">
+<h2>同一笔被两端修改</h2>
+<p>手机改为 19.80 元，电脑改为 18.30 元。取消核对后两端各自保留原值。再次同步并选择电脑版本后，双方才都采用 18.30 元。</p>
+<div class="trio">
+<figure class="mobile"><a href="phone-conflict.png"><img src="phone-conflict.png" alt="两端金额并排核对，需要明确选择"></a><figcaption><b>确认前保留两个版本</b>单独的同额相似交易还可选择“保留两笔”。</figcaption></figure>
+<figure class="mobile"><a href="phone-narrow.png"><img src="phone-narrow.png" alt="320 像素宽的同步中心，无新变更"></a><figcaption><b>320 像素窄屏</b>最后一轮补充测试中，再次点同步收发均为零。</figcaption></figure>
+<div class="note"><p><strong>0 笔重复</strong>模拟电脑写入成功、回执在途中丢失。再次同步后按原编号核对。</p><p><strong>10 笔 · ¥968.16</strong>补充测试验证了删除与恢复，以及两端同一消费累计退款超额时拒绝合并。调整到恰好全额退款后，两边十笔逐项一致。</p></div>
+</div>
+</section>
+<section id="ledger">
+<h2>逐笔比对，同一阶段的两端明细</h2>
+<p>第六组验收中，两个设备各记了一笔相似消费，核对后保留其中一笔。此时双方都是 8 笔，收入 1,000.10 元，净支出 62.04 元，结余 938.06 元。</p>
+<div class="pair">
+<figure class="mobile"><a href="phone-synced.png"><img src="phone-synced.png" alt="手机收支明细共八笔，结余 938.06 元"></a><figcaption>安卓模拟布局 · 390 × 844</figcaption></figure>
+<figure><a href="desktop-synced.png"><img src="desktop-synced.png" alt="电脑收支明细共八笔，结余 938.06 元"></a><figcaption>电脑布局 · 1440 × 960</figcaption></figure>
+</div>
+</section>
+<footer>当前仅限虚构数据。同步会传递修改和删除，不能代替独立备份。查看运行包根目录的 LAN-0.4.md 了解首次配对与操作边界。</footer>
+</main>
+</body></html>
